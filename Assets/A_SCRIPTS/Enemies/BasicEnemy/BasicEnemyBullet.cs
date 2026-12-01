@@ -79,7 +79,6 @@ public class BasicEnemyBullet : BulletsBase
         _currentTime -= Time.deltaTime;
         if (_currentTime <= 0f)
         {
-            Debug.Log($"Timer expired: {_currentTime}");
             Pool.Return(this);
         }
             

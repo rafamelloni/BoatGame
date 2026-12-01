@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class BasicEnemy : Enemy
 {
+    // buffer reusado para OverlapSphere (evita crear un array nuevo en cada frame)
+    private static readonly Collider[] _overlapBuffer = new Collider[32];
     [Header("BasicEnemy Class Temporal")]
     [SerializeField] private Transform leader;
     [SerializeField] private Transform player;
@@ -103,11 +105,11 @@ public class BasicEnemy : Enemy
         {
             if (_trailP != null) _trailP.Play();
             Vector3 avoidance = Vector3.zero;
-            Collider[] obstacles = Physics.OverlapSphere(transform.position, obstacleRadius, obstacleLayer);
-            foreach (var col in obstacles) { Vector3 away = transform.position - col.ClosestPoint(transform.position); away.y = 0f; float dist = away.magnitude; if (dist > 0.001f) avoidance += away.normalized / dist; }
+            int obstacleCount = Physics.OverlapSphereNonAlloc(transform.position, obstacleRadius, _overlapBuffer, obstacleLayer);
+            for (int i = 0; i < obstacleCount; i++) { var col = _overlapBuffer[i]; Vector3 away = transform.position - col.ClosestPoint(transform.position); away.y = 0f; float dist = away.magnitude; if (dist > 0.001f) avoidance += away.normalized / dist; }
             Vector3 separation = Vector3.zero;
-            Collider[] neighbors = Physics.OverlapSphere(transform.position, separationRadius, enemyLayer);
-            foreach (var col in neighbors) { if (col.gameObject == gameObject) continue; Vector3 away = transform.position - col.transform.position; away.y = 0f; float dist = away.magnitude; if (dist > 0.001f) separation += away.normalized / dist; }
+            int neighborCount = Physics.OverlapSphereNonAlloc(transform.position, separationRadius, _overlapBuffer, enemyLayer);
+            for (int i = 0; i < neighborCount; i++) { var col = _overlapBuffer[i]; if (col.gameObject == gameObject) continue; Vector3 away = transform.position - col.transform.position; away.y = 0f; float dist = away.magnitude; if (dist > 0.001f) separation += away.normalized / dist; }
             Vector3 move = dir.normalized + avoidance * obstacleForce + separation * separationForce; move.y = 0f;
             transform.position += move.normalized * speed * Time.deltaTime;
             Vector3 rotDir = player.position - transform.position; rotDir.y = 0f;

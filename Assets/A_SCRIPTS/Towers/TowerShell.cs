@@ -16,6 +16,10 @@ public class TowerShell : MonoBehaviour
 
     public bool IsFree => !gameObject.activeSelf;
 
+    // Opcional: se llama con el punto de impacto cuando la bala cae (ej. para dejar una zona de veneno).
+    // Se limpia en cada Launch, así que hay que asignarlo DESPUÉS de llamar a Launch.
+    public System.Action<Vector3> OnLanded;
+
     private void Awake()
     {
         _trail = GetComponentInChildren<TrailRenderer>(true);
@@ -38,6 +42,7 @@ public class TowerShell : MonoBehaviour
         _splashSize = splashSize;
         _t = 0f;
         _alive = true;
+        OnLanded = null;
 
         if (_trail != null) { _trail.emitting = false; _trail.Clear(); }
         transform.position = from;
@@ -82,6 +87,10 @@ public class TowerShell : MonoBehaviour
             ParticlePool.Instance.GetParticle(_landingVfx, _to);
         WaterImpacts.Spawn(_to, _splashSize);
 
+        var landed = OnLanded;
+        OnLanded = null;
+        landed?.Invoke(_to);
+
         // el aviso hace su flash de impacto y se apaga solo
         if (_warning != null) { _warning.PlayImpact(); _warning = null; }
         Despawn();
@@ -90,6 +99,7 @@ public class TowerShell : MonoBehaviour
     public void Despawn()
     {
         _alive = false;
+        OnLanded = null;
         if (_warning != null) { _warning.Hide(); _warning = null; }
         if (_trail != null) { _trail.emitting = false; _trail.Clear(); }
         gameObject.SetActive(false);

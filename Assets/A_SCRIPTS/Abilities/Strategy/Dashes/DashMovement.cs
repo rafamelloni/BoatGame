@@ -40,7 +40,6 @@ public class DashMovement : MonoBehaviour
 
         bool shiftPressed = Input.GetKeyDown(KeyCode.LeftShift);
         float vertical = Input.GetAxisRaw("Vertical");
-        Debug.Log($"[DashMovement] charges:{_currentCharges} shift:{shiftPressed} vertical:{vertical} dashing:{_isDashing}");
 
         if (shiftPressed && _currentCharges > 0 && vertical > 0f && !_isDashing)
             StartCoroutine(DashRoutine());

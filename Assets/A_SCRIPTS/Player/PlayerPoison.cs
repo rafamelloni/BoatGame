@@ -94,6 +94,20 @@ public class PlayerPoison : MonoBehaviour
         if (poisonIcon != null) poisonIcon.SetActive(active);
     }
 
+    // Envenena al instante (sin esperar timeToPoison). La usan las zonas de los cañones del Final Boss,
+    // que se pisan de pasada. Respeta el cooldown igual que EnterZone.
+    public void PoisonNow()
+    {
+        if (InCooldown) return;
+        enterAccum = 0f;
+        if (!IsPoisoned)
+        {
+            tickTimer = 0f;
+            SetPoisonActive(true);
+        }
+        poisonTimer = Mathf.Max(poisonTimer, poisonDuration);
+    }
+
     public void EnterZone()
     {
         if (InCooldown) return;

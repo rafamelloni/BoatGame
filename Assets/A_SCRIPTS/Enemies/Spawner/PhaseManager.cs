@@ -105,6 +105,7 @@ public class PhaseManager : MonoBehaviour
 
     public event Action<SpawnPhase> OnPhaseChanged;
     public SpawnPhase CurrentPhase => _phases[_currentPhaseIndex];
+    public int CurrentPhaseIndex => _currentPhaseIndex;
 
     private int _currentPhaseIndex = 0;
     private float _sessionTime = 0f;

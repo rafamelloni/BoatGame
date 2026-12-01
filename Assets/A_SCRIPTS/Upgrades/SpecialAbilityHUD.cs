@@ -69,7 +69,6 @@ public class SpecialAbilityHUD : MonoBehaviour
             if (_progressGetters[i] == null) continue;
             if (i >= cooldownBars.Length || cooldownBars[i] == null) continue;
             float val = _progressGetters[i].Invoke();
-            Debug.Log($"[HUD] slot {i} progress: {val} | container active: {cooldownContainers[i].activeSelf}");
             cooldownBars[i].fillAmount = val;
         }
     }

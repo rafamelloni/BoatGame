@@ -27,6 +27,8 @@ public class Movement : MonoBehaviour
     private float _currentBankZ = 0f;
 
     private bool _isKnockedBack = false;
+    // empujes externos que se suman al movimiento (ej. el remolino del Final Boss). Se consumen en cada FixedUpdate
+    private Vector3 _externalVelocity;
     private Vector3 _knockbackVelocity;
 
     private float _sprintStamina;
@@ -119,6 +121,9 @@ public class Movement : MonoBehaviour
             ? _knockbackVelocity * Time.fixedDeltaTime
             : transform.forward * _currentSpeed * Time.fixedDeltaTime;
 
+        move += _externalVelocity * Time.fixedDeltaTime;
+        _externalVelocity = Vector3.zero;
+
         Vector3 newPos = _rb.position + move;
         newPos.y = playerWave.GetWaveY();
         _rb.MovePosition(newPos);
@@ -160,6 +165,13 @@ public class Movement : MonoBehaviour
                 _sprintStamina = Mathf.Min(_sprintStamina, sprintMaxDuration);
             }
         }
+    }
+
+    // Suma una velocidad externa solo para el próximo paso de física (llamar en cada FixedUpdate mientras dure)
+    public void AddExternalVelocity(Vector3 velocity)
+    {
+        velocity.y = 0f;
+        _externalVelocity += velocity;
     }
 
     public void ApplyKnockback(Vector3 direction, float force, float duration)

@@ -245,7 +245,8 @@ public class EnemyFactory : MonoBehaviour
             RafaEnemy => _currentPhase.rafaHealth,
             SpikeBallEnemy => _currentPhase.spikeHealth,
             HeavyRangedEnemy => _currentPhase.heavyHealth,
-            MortarEnemy => _currentPhase.mortarHealth,
+            // si la fase no define vida propia para el mortero, usa la de los enemigos grandes (Ship)
+            MortarEnemy => _currentPhase.mortarHealth > 0 ? _currentPhase.mortarHealth : _currentPhase.shipHealth,
             _ => 0f
         };
 
