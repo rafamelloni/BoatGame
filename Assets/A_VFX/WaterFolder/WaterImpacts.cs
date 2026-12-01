@@ -6,7 +6,7 @@ using UnityEngine;
 // Uso: WaterImpacts.Spawn(punto, multiplicadorDeTamaño);
 public class WaterImpacts : MonoBehaviour
 {
-    public const int MaxImpacts = 32; // tiene que coincidir con MAX_IMPACTS del .hlsl
+    public const int MaxImpacts = 48; // tiene que coincidir con MAX_IMPACTS del .hlsl
 
     private static readonly int PointsID = Shader.PropertyToID("_ImpactPoints");
     private static readonly int TimeID = Shader.PropertyToID("_ImpactTime");

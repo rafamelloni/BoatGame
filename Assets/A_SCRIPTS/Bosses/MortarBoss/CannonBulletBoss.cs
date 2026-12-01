@@ -2,6 +2,16 @@ using UnityEngine;
 
 public class CannonBulletBoss : BulletsBase
 {
+    [Header("Agua")]
+    [Tooltip("Altura del agua relativa al player (el player flota en el agua). 0 = misma altura que el player")]
+    [SerializeField] private float _waterLevelOffset = 0f;
+    [Tooltip("Partícula al caer al agua (tiene que estar en el ParticlePool). Opcional")]
+    [SerializeField] private GameObject _waterSplashVfx;
+    [Tooltip("Tamaño del anillo de espuma al caer al agua")]
+    [SerializeField] private float _splashSize = 1f;
+
+    private static Transform _player;
+
     private Rigidbody _rb;
     private TrailRenderer _trail;
     private RT_CannonData _rtData;
@@ -38,6 +48,32 @@ public class CannonBulletBoss : BulletsBase
         _rb.linearVelocity = shootDir * _rtData.bulletSpeed;
     }
 
+    private void FixedUpdate()
+    {
+        // si cae por debajo del agua, salpica y vuelve al pool (no atraviesa el piso)
+        if (_rb.linearVelocity.y > 0f) return;
+
+        float waterY = GetWaterY();
+        if (_rb.position.y > waterY) return;
+
+        Vector3 splash = new Vector3(_rb.position.x, waterY, _rb.position.z);
+        if (_waterSplashVfx != null && ParticlePool.Instance != null)
+            ParticlePool.Instance.GetParticle(_waterSplashVfx, splash);
+        WaterImpacts.Spawn(splash, _splashSize);
+
+        Pool.Return(this);
+    }
+
+    private float GetWaterY()
+    {
+        if (_player == null)
+        {
+            var p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) _player = p.transform;
+        }
+        return (_player != null ? _player.position.y : 0f) + _waterLevelOffset;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
@@ -47,12 +83,5 @@ public class CannonBulletBoss : BulletsBase
             other.GetComponent<RT_PlayerHealth>().TakeDamage(20f);
             Pool.Return(this);
         }
-
-        //if (other.CompareTag("Floor"))
-        //{
-        //    Vector3 splashPoint = other.ClosestPoint(transform.position);
-        //    ParticlePool.Instance.GetParticle(_rtData.waterSplashVFX, splashPoint);
-        //    Pool.Return(this);
-        //}
     }
 }

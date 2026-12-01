@@ -9,7 +9,7 @@
 float4 _TurbulencePoints[MAX_TURBULENCE];
 float  _TurbulenceCount;
 
-#define MAX_IMPACTS 32      // tiene que coincidir con WaterImpacts.MaxImpacts
+#define MAX_IMPACTS 48      // tiene que coincidir con WaterImpacts.MaxImpacts
 
 // xy = posición XZ en mundo, z = momento del impacto (reloj de C#), w = multiplicador de tamaño de la bala
 float4 _ImpactPoints[MAX_IMPACTS];
