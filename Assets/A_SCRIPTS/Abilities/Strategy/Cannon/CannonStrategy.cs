@@ -145,6 +145,7 @@ public class CannonStrategy : IAbilityStrategy, IcooldownAbilities
             Vector3 leftTarget = side >= 0f ? mirroredTarget : targetPoint;
 
             bool isCharged = DetermineIfCharged();
+            GameAudio.Play(GameAudio.CannonFire, hardpoints.transform.position);
 
             foreach (Transform p in hardpoints.rightShootPoints)
             {
@@ -205,6 +206,7 @@ public class CannonStrategy : IAbilityStrategy, IcooldownAbilities
                 hardpoints._cannonSmokeShootL.Play();
             }
             _camera.ApplyCannonImpact();
+            GameAudio.Play(GameAudio.CannonFire, hardpoints.transform.position);
 
             if (i < count - 1 && _rtData.broadsideInterval > 0f)
                 yield return new WaitForSeconds(_rtData.broadsideInterval);

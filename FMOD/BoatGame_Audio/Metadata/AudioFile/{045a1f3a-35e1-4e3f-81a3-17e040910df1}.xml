@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{045a1f3a-35e1-4e3f-81a3-17e040910df1}">
+		<property name="assetPath">
+			<value>Wind.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>25</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{eadd8999-1c95-4b7e-9364-3cb07fbf7acf}</destination>
+		</relationship>
+	</object>
+</objects>

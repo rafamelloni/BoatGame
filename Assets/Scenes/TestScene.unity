@@ -48615,7 +48615,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TimerBoss
   tiempoTotal: 540
   bossTimestamps:
-  - 5
+  - 180
   - 360
   - 540
   textoTimer: {fileID: 1473179127}
@@ -97335,6 +97335,58 @@ MonoBehaviour:
   _lowHealthBeatDuration: 0.45
   _lowHealthExtraPeak: 0.08
   _lowHealthTint: 0.4
+--- !u!1 &982616118
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 982616120}
+  - component: {fileID: 982616119}
+  m_Layer: 0
+  m_Name: MusicPlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &982616119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982616118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b934aabf2dd8264797775d4c82af098, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MusicPlayer
+  _eventPath: event:/Music/MusicTest
+  _playOnStart: 1
+  _volume: 0.6
+  _fadeIn: 2.5
+  _fadeOut: 1.5
+  _duckWhenPaused: 1
+  _pausedVolume: 0.4
+  _duckTime: 0.4
+--- !u!4 &982616120
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982616118}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 128.81, y: 6.34038, z: 39.08522}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &989635548
 GameObject:
   m_ObjectHideFlags: 0
@@ -152176,6 +152228,7 @@ GameObject:
   - component: {fileID: 1421101054}
   - component: {fileID: 1421101066}
   - component: {fileID: 1421101067}
+  - component: {fileID: 1421101068}
   m_Layer: 8
   m_Name: BOAT
   m_TagString: Player
@@ -152744,6 +152797,93 @@ MonoBehaviour:
   _sparklesPrefab: {fileID: 0}
   _slowMoScale: 0.75
   _holdAfterRing: 0.15
+--- !u!114 &1421101068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421101039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fb6a2bb299ea004ea65641bae6e49eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipMoveAudio
+  _movement: {fileID: 1421101046}
+  _moveEvent: event:/SFX/ShipMove
+  _moveMaxVolume: 0.7
+  _moveVolumeBySpeed:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.15
+      value: 0.35
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.65
+      value: 0.8
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _movePitchStopped: 0.9
+  _movePitchMax: 1.12
+  _windEvent: event:/SFX/Wind
+  _windIdleVolume: 0.18
+  _windMaxVolume: 0.6
+  _windPitchStopped: 0.95
+  _windPitchMax: 1.08
+  _splashEvent: event:/SFX/WaterSplash
+  _splashVolume: 0.55
+  _splashMinSpeed: 0.15
+  _splashIntervalSlow: {x: 1.4, y: 2.2}
+  _splashIntervalFast: {x: 0.45, y: 0.9}
+  _woodEvent: event:/SFX/WoodCrack
+  _woodVolume: 0.3
+  _woodMinSpeed: 0.3
+  _woodInterval: {x: 7, y: 14}
+  _wavesEvent: event:/SFX/WavesBreaking
+  _wavesVolume: 0.65
+  _wavesIdleVolume: 0.3
+  _wavesIntervalIdle: {x: 5, y: 9}
+  _wavesIntervalFast: {x: 1.3, y: 2.5}
+  _sailEvent: event:/SFX/SailFlutter
+  _sailVolume: 0.78
+  _sailStartSpeed: 0.35
+  _sailTurnSpeed: 90
+  _sailMinSpeed: 0.25
+  _sailInterval: {x: 6, y: 11}
+  _sailMinGap: 2.5
+  _riseTime: 0.35
+  _fallTime: 0.8
 --- !u!1 &1422705196
 GameObject:
   m_ObjectHideFlags: 0
@@ -485037,6 +485177,7 @@ SceneRoots:
   - {fileID: 6338370593506155780}
   - {fileID: 1542217534}
   - {fileID: 2122869329}
+  - {fileID: 982616120}
   - {fileID: 543450652194122025}
   - {fileID: 2955105177105867834}
   - {fileID: 1269726815997302607}
