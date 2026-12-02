@@ -25,7 +25,8 @@ public class FinalBossController : MonoBehaviour
         TentaclesAndCannons, // combo: tentáculos + cañones de veneno
         WhirlpoolAndBombardment, // combo: remolino + bombardeo
         SweepAndTentacles,   // combo: barrido + tentáculos
-        GhostBroadsideAndCannons // combo: barcos fantasma + cañones de veneno
+        GhostBroadsideAndCannons, // combo: barcos fantasma + cañones de veneno
+        Submerge             // se hunde, viaja por abajo y sale debajo tuyo con tentáculos
     }
 
     [Header("Referencias")]
@@ -41,28 +42,32 @@ public class FinalBossController : MonoBehaviour
     [SerializeField] private BossTentacleSweep _tentacleSweep;
     [SerializeField] private BossWhirlpool _whirlpool;
     [SerializeField] private BossGhostFleet _ghostFleet;
+    [SerializeField] private BossSubmerge _submerge;
     [SerializeField] private BossPoisonRing _poisonRing;
     [SerializeField] private BossCinematics _cinematics;
     [SerializeField] private MortarBossHealth _health;
     [SerializeField] private GameObject _cannons;
     [SerializeField] private GameObject finalcanvas;
 
-    [Header("Secuencias por fase (se repiten en loop, reordenalas como quieras)")]
-    [SerializeField] private BossAttack[] _fase1Attacks =
+    [Header("Orden de ataques por fase (se repite en loop, reordenalo como quieras)")]
+    [Tooltip("Fase 1 \"Despierta\": presenta los ataques de a uno")]
+    [SerializeField] private BossAttack[] _fase1Order =
     {
         BossAttack.Harpoon, BossAttack.PoisonCannons, BossAttack.Dash, BossAttack.Tentacles,
-        BossAttack.Orbit, BossAttack.TentacleSweep, BossAttack.LineaFuego
+        BossAttack.Orbit, BossAttack.TentacleSweep, BossAttack.Dash
     };
-    [SerializeField] private BossAttack[] _fase2Attacks =
+    [Tooltip("Fase 2 \"La flota maldita\": suma flota, remolino, bombardeo y hundirse")]
+    [SerializeField] private BossAttack[] _fase2Order =
     {
         BossAttack.GhostBroadside, BossAttack.Harpoon, BossAttack.Dash, BossAttack.Whirlpool,
-        BossAttack.TentaclesAndCerco, BossAttack.TentacleSweep, BossAttack.Bombardment,
-        BossAttack.PoisonCannons, BossAttack.Orbit
+        BossAttack.TentaclesAndCerco, BossAttack.Bombardment, BossAttack.Submerge,
+        BossAttack.TentacleSweep, BossAttack.Dash
     };
-    [SerializeField] private BossAttack[] _fase3Attacks =
+    [Tooltip("Fase 3 \"Desesperación\": solo combos, con el anillo de niebla cerrándose")]
+    [SerializeField] private BossAttack[] _fase3Order =
     {
-        BossAttack.HarpoonThenDash, BossAttack.WhirlpoolAndBombardment, BossAttack.SweepAndTentacles,
-        BossAttack.GhostBroadsideAndCannons, BossAttack.TentaclesAndCannons, BossAttack.Dash
+        BossAttack.HarpoonThenDash, BossAttack.WhirlpoolAndBombardment, BossAttack.Submerge,
+        BossAttack.SweepAndTentacles, BossAttack.GhostBroadsideAndCannons, BossAttack.Dash
     };
 
     [Header("Intro")]
@@ -70,6 +75,9 @@ public class FinalBossController : MonoBehaviour
 
     [Header("Fase 2")]
     [SerializeField, Range(0f, 1f)] private float _fase2Threshold = 0.6f;
+    [Tooltip("Al entrar en fase 2 se hunde y emerge debajo tuyo (si tiene BossSubmerge)")]
+    [SerializeField] private bool _fase2EntersWithSubmerge = true;
+    [Tooltip("Pausa al entrar en fase 2 (solo si no entra hundiéndose)")]
     [SerializeField, Min(0f)] private float _fase2Pause = 2f;
     [Tooltip("Se activa al entrar en fase 2 (aura fantasma, etc.). Opcional")]
     [SerializeField] private GameObject _fase2Vfx;
@@ -93,10 +101,11 @@ public class FinalBossController : MonoBehaviour
     [SerializeField, Min(1)] private int _tentaclesFase2 = 6;
     [SerializeField, Min(1)] private int _tentaclesFase3 = 8;
 
-    [Header("Encallado después del dash (ventana para pegarle)")]
-    [SerializeField, Min(0f)] private float _stunAfterDash = 2.5f;
-    [Tooltip("En fase 3 el encallado dura menos")]
-    [SerializeField, Min(0f)] private float _stunAfterDashFase3 = 1.2f;
+    [Header("Después del dash")]
+    [Tooltip("Respiro: segundos que queda quieto e inclinado después de embestir (fases 1 y 2). 0 = sigue de una")]
+    [SerializeField, Min(0f)] private float _dashBreather = 1f;
+    [Tooltip("Respiro en fase 3 (sin respiro: es la fase de desesperación)")]
+    [SerializeField, Min(0f)] private float _dashBreatherFase3 = 0f;
     [SerializeField] private GameObject _stunVfx;
     [SerializeField] private float _stunTilt = 8f;
 
@@ -125,6 +134,7 @@ public class FinalBossController : MonoBehaviour
         if (_tentacleSweep == null) _tentacleSweep = GetComponentInChildren<BossTentacleSweep>();
         if (_whirlpool == null) _whirlpool = GetComponentInChildren<BossWhirlpool>();
         if (_ghostFleet == null) _ghostFleet = GetComponentInChildren<BossGhostFleet>();
+        if (_submerge == null) _submerge = GetComponentInChildren<BossSubmerge>();
         if (_poisonRing == null) _poisonRing = GetComponentInChildren<BossPoisonRing>();
         if (_cinematics == null) _cinematics = GetComponentInChildren<BossCinematics>();
     }
@@ -205,7 +215,7 @@ public class FinalBossController : MonoBehaviour
             if (_fase < 3 && _health.HealthPercent <= _fase3Threshold) yield return EnterFase(3);
             else if (_fase < 2 && _health.HealthPercent <= _fase2Threshold) yield return EnterFase(2);
 
-            var sequence = _fase == 1 ? _fase1Attacks : _fase == 2 ? _fase2Attacks : _fase3Attacks;
+            var sequence = _fase == 1 ? _fase1Order : _fase == 2 ? _fase2Order : _fase3Order;
             if (sequence == null || sequence.Length == 0) { yield return null; continue; }
 
             BossAttack attack = sequence[_attackIndex % sequence.Length];
@@ -259,6 +269,12 @@ public class FinalBossController : MonoBehaviour
             if (_poisonRing != null) _poisonRing.Activate();
             if (_fase3SinkTarget != null && previous < 3) StartCoroutine(SinkModel());
             yield return new WaitForSeconds(_fase3Pause);
+        }
+        else if (fase == 2 && _fase2EntersWithSubmerge && _submerge != null)
+        {
+            // su movimiento estrella abre la fase 2
+            _submerge.Fire(TentacleCount);
+            yield return new WaitUntil(() => !_submerge.IsAttacking);
         }
         else
         {
@@ -371,6 +387,12 @@ public class FinalBossController : MonoBehaviour
                 yield return new WaitUntil(() => !_curtainAttack.IsSpinning);
                 break;
 
+            case BossAttack.Submerge:
+                if (_submerge == null) break;
+                _submerge.Fire(TentacleCount);
+                yield return new WaitUntil(() => !_submerge.IsAttacking);
+                break;
+
             // ---------- combos ----------
 
             case BossAttack.TentaclesAndCerco:
@@ -418,7 +440,7 @@ public class FinalBossController : MonoBehaviour
     {
         _dash.DoDash();
         yield return new WaitUntil(() => !_dash.IsDashing);
-        float stun = _fase == 3 ? _stunAfterDashFase3 : _stunAfterDash;
+        float stun = _fase == 3 ? _dashBreatherFase3 : _dashBreather;
         if (stun > 0f) yield return Stun(stun);
     }
 
@@ -459,6 +481,7 @@ public class FinalBossController : MonoBehaviour
         if (_tentacleSweep != null) _tentacleSweep.ResetAttack();
         if (_whirlpool != null) _whirlpool.ResetAttack();
         if (_ghostFleet != null) _ghostFleet.ResetAttack();
+        if (_submerge != null) _submerge.ResetAttack();
         if (_poisonCannons != null) _poisonCannons.DespawnAll();
         if (_poisonRing != null) _poisonRing.Deactivate();
         if (_stunVfx != null) _stunVfx.SetActive(false);

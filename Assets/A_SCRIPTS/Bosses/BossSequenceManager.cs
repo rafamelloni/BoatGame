@@ -8,6 +8,17 @@ public class BossSequenceManager : MonoBehaviour
     [SerializeField] private IslandSpawnManager _islandSpawner;
     [SerializeField] private BossArrivalText _bossArrivalText;
 
+    [Header("Intro de cámara al llegar cada boss")]
+    [SerializeField] private bool _cameraIntro = true;
+    [Tooltip("Vacío = busca la cámara con followPlayer")]
+    [SerializeField] private followPlayer _camera;
+    [Tooltip("Duración total (ida + zoom + vuelta)")]
+    [SerializeField, Range(0.5f, 3f)] private float _introDuration = 1.3f;
+    [Tooltip("Qué tan cerca queda la cámara del boss (1 = distancia normal, 0.4 = mucho zoom)")]
+    [SerializeField, Range(0.15f, 1f)] private float _introZoom = 0.45f;
+    [Tooltip("Congela el juego mientras dura (el boss y todo lo demás quedan quietos)")]
+    [SerializeField] private bool _freezeDuringIntro = true;
+
     private int _currentBossIndex = -1;
 
     public void ActivateNextBoss()
@@ -50,6 +61,12 @@ public class BossSequenceManager : MonoBehaviour
         bossGO.SetActive(true);
         _bossArrivalText?.Play();
         bossGO.GetComponent<BossSpawnPositioner>()?.PositionAndInit();
+
+        if (_cameraIntro)
+        {
+            if (_camera == null) _camera = FindFirstObjectByType<followPlayer>();
+            if (_camera != null) _camera.PlayFocus(bossGO.transform, _introDuration, _introZoom, _freezeDuringIntro);
+        }
 
         EnemyHealth enemyHealth = bossGO.GetComponent<EnemyHealth>();
         if (enemyHealth != null)

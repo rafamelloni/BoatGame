@@ -69,6 +69,7 @@ public class FinalBossDebugger : MonoBehaviour
         Attack("Remolino", FinalBossController.BossAttack.Whirlpool);
         Attack("Flota fantasma (andanada)", FinalBossController.BossAttack.GhostBroadside);
         Attack("Bombardeo", FinalBossController.BossAttack.Bombardment);
+        Attack("Hundirse y emerger", FinalBossController.BossAttack.Submerge);
         Attack("Órbita (veneno)", FinalBossController.BossAttack.Orbit);
         Attack("Cerco de enemigos", FinalBossController.BossAttack.Cerco);
         Attack("Línea de fuego", FinalBossController.BossAttack.LineaFuego);

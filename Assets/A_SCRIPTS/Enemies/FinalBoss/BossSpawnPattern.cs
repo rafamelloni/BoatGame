@@ -29,6 +29,13 @@ public class BossSpawnPattern : MonoBehaviour
     [SerializeField] private float spawnDistance = 3f;
     [SerializeField] private float columnSpacing = 2f;
 
+    [Header("Altura de spawn")]
+    [Tooltip("Y fija donde aparecen los enemigos (igual que el EnemySpawner: Spawn Height + Spawn Y Offset). Si está destildado, usa la altura del player")]
+    [SerializeField] private bool _useFixedSpawnY = true;
+    [SerializeField] private float _spawnY = 6.3f;
+
+    private float SpawnY => _useFixedSpawnY ? _spawnY : player.position.y;
+
     // ─── Patron 2: Cerco Progresivo ───────────────────────────────────────
     [Header("Cerco Progresivo")]
     [SerializeField] private int _cercoGroupCount = 6;
@@ -76,6 +83,7 @@ public class BossSpawnPattern : MonoBehaviour
     {
         int idx = Mathf.Clamp(prefabIndex, 0, _bossGroupPools.Length - 1);
         var group = _bossGroupPools[idx].Get();
+        position.y = SpawnY;
         group.transform.position = position;
         group.gameObject.SetActive(true);
         group.Init(player, _bulletFactory);
@@ -130,7 +138,7 @@ public class BossSpawnPattern : MonoBehaviour
 
     private void Spawn(Vector3 position, Vector3 direction)
     {
-        position.y = player.position.y;
+        position.y = SpawnY;
         var go = Instantiate(dashEnemyPrefab, position, Quaternion.identity);
         var enemy = go.GetComponent<DashBossEnemy>();
         enemy.OnDead += OnEnemyDead;
@@ -168,7 +176,7 @@ public class BossSpawnPattern : MonoBehaviour
             float angle = i * angleStep * Mathf.Deg2Rad;
             Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
             Vector3 spawnPos = player.position + offset;
-            spawnPos.y = player.position.y;
+            spawnPos.y = SpawnY;
             GetBossGroup(spawnPos, prefabIndex);
         }
     }
@@ -188,7 +196,7 @@ public class BossSpawnPattern : MonoBehaviour
         {
             float zOffset = (i - (_lineaGroupCount - 1) / 2f) * _lineaSpacing;
             Vector3 spawnPos = player.position + new Vector3(-_lineaSpawnDistance, 0f, zOffset);
-            spawnPos.y = player.position.y;
+            spawnPos.y = SpawnY;
             GetBossGroup(spawnPos, _lineaGroupPrefabIndex);
         }
 
@@ -198,7 +206,7 @@ public class BossSpawnPattern : MonoBehaviour
         {
             float zOffset = (i - (_lineaGroupCount - 1) / 2f) * _lineaSpacing;
             Vector3 spawnPos = player.position + new Vector3(_lineaSpawnDistance, 0f, zOffset);
-            spawnPos.y = player.position.y;
+            spawnPos.y = SpawnY;
             GetBossGroup(spawnPos, _lineaGroupPrefabIndex);
         }
     }

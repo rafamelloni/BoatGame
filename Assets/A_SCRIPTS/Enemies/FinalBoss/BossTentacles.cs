@@ -108,7 +108,7 @@ public class BossTentacles : MonoBehaviour
             if (_player == null) break;
             Vector3 pos = i == 0 ? Predict() : RandomAround(used);
             used.Add(pos);
-            StartCoroutine(TentacleRoutine(pos));
+            StartCoroutine(TentacleRoutine(pos, _warnTime));
             if (i < count - 1 && _timeBetween > 0f) yield return new WaitForSeconds(_timeBetween);
         }
 
@@ -147,7 +147,30 @@ public class BossTentacles : MonoBehaviour
         return best;
     }
 
-    private IEnumerator TentacleRoutine(Vector3 pos)
+    // Tentáculos en posiciones exactas y todos con el mismo aviso (los usa el boss al emerger,
+    // para que salgan todos juntos con él). No espera a que termine: IsAttacking se libera solo.
+    public void FireAt(IList<Vector3> positions, float warnTime)
+    {
+        if (positions == null || positions.Count == 0) return;
+        if (_player == null)
+        {
+            var p = GameObject.FindGameObjectWithTag("Player");
+            if (p == null) return;
+            _player = p.transform;
+        }
+        StartCoroutine(FireAtRoutine(positions, warnTime));
+    }
+
+    private IEnumerator FireAtRoutine(IList<Vector3> positions, float warnTime)
+    {
+        IsAttacking = true;
+        foreach (var pos in positions) StartCoroutine(TentacleRoutine(pos, warnTime));
+        yield return null;
+        while (_alive > 0) yield return null;
+        IsAttacking = false;
+    }
+
+    private IEnumerator TentacleRoutine(Vector3 pos, float warnTime)
     {
         _alive++;
         float waterY = _player != null ? _player.position.y : pos.y;
@@ -157,10 +180,10 @@ public class BossTentacles : MonoBehaviour
         var warn = GetWarning();
         warn.Show(pos, _radius);
         float t = 0f;
-        while (t < _warnTime)
+        while (t < warnTime)
         {
             t += Time.deltaTime;
-            warn.SetProgress(t / _warnTime);
+            warn.SetProgress(t / warnTime);
             yield return null;
         }
         warn.PlayImpact();

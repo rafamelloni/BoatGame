@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class followPlayer : MonoBehaviour
@@ -38,6 +39,10 @@ public class followPlayer : MonoBehaviour
     // smooth follow
     private Vector3 _currentVelocity = Vector3.zero;
 
+    // foco en un boss (intro): mientras está activo, el seguimiento normal se pausa
+    private bool _focusActive;
+    public bool IsFocusing => _focusActive;
+
     void Start()
     {
         fixedRotation = transform.rotation;
@@ -66,9 +71,84 @@ public class followPlayer : MonoBehaviour
         _shakeTimer = _activeShakeDuration;
     }
 
+    // ---------- FOCO EN BOSS ----------
+    // Movimiento rápido de cámara hacia un punto (ej. el boss que acaba de llegar), zoom, y vuelta al player.
+    // Usa tiempo real: si freezeGame es true pone Time.timeScale en 0 mientras dura (nada se mueve) y lo devuelve al final.
+    public void PlayFocus(Transform focusTarget, float duration = 1.3f, float zoom = 0.45f, bool freezeGame = true)
+    {
+        if (focusTarget == null || _focusActive) return;
+        StartCoroutine(FocusRoutine(focusTarget, duration, zoom, freezeGame));
+    }
+
+    private IEnumerator FocusRoutine(Transform focusTarget, float duration, float zoom, bool freezeGame)
+    {
+        _focusActive = true;
+        float prevScale = Time.timeScale;
+        if (freezeGame) Time.timeScale = 0f;
+
+        float goTime = Mathf.Min(0.22f, duration * 0.2f);   // ida rapidísima
+        float backTime = Mathf.Min(0.3f, duration * 0.25f); // vuelta
+        float holdTime = Mathf.Max(0f, duration - goTime - backTime);
+
+        Vector3 start = transform.position;
+        // posición de zoom: mismo ángulo de cámara, pero mucho más cerca del boss
+        Vector3 focusPos = focusTarget.position + offset * Mathf.Clamp(zoom, 0.1f, 1f);
+
+        // ida (arranca de golpe y frena al llegar)
+        float t = 0f;
+        while (t < goTime)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / goTime);
+            k = 1f - Mathf.Pow(1f - k, 3f);
+            transform.position = Vector3.LerpUnclamped(start, focusPos, k);
+            transform.rotation = fixedRotation;
+            yield return null;
+        }
+
+        // quieto en el boss con un mini empuje de zoom
+        t = 0f;
+        while (t < holdTime)
+        {
+            t += Time.unscaledDeltaTime;
+            float push = Mathf.Sin(Mathf.Clamp01(t / holdTime) * Mathf.PI) * 0.6f;
+            transform.position = focusPos - offset.normalized * push;
+            yield return null;
+        }
+
+        // vuelta a donde tendría que estar siguiendo al player
+        Vector3 from = transform.position;
+        t = 0f;
+        while (t < backTime)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / backTime);
+            k = k * k * (3f - 2f * k);
+            transform.position = Vector3.Lerp(from, GetDesiredFollowPosition(), k);
+            transform.rotation = fixedRotation;
+            yield return null;
+        }
+
+        _currentVelocity = Vector3.zero;
+        if (freezeGame && Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = prevScale > 0f ? prevScale : 1f;
+        _focusActive = false;
+    }
+
+    private Vector3 GetDesiredFollowPosition()
+    {
+        if (target == null) return transform.position;
+        Vector3 basePos = _targetRb != null ? _targetRb.position : target.position;
+        Vector3 desiredPos = basePos + offset;
+        desiredPos += Vector3.forward * (forwardCompensation * Mathf.Min(target.forward.z, 0f));
+        desiredPos += offset.normalized * extraZoom;
+        desiredPos.x = Mathf.Clamp(desiredPos.x, minBounds.x, maxBounds.x);
+        desiredPos.z = Mathf.Clamp(desiredPos.z, minBounds.y, maxBounds.y);
+        return desiredPos;
+    }
+
     void FixedUpdate()
     {
-        if (target == null) return;
+        if (target == null || _focusActive) return;
 
         // --- ZOOM PUNCH ---
         if (_zoomTimer > 0f)

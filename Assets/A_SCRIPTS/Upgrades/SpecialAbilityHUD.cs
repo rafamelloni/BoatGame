@@ -9,11 +9,20 @@ public class SpecialAbilityHUD : MonoBehaviour
     [SerializeField] private GameObject[] cooldownContainers;
     [SerializeField] private Image[] cooldownBars;
 
+    [Tooltip("Mostrar en la UI el ícono de cada habilidad especial al maxear un camino. Apagado = no aparece nada")]
+    [SerializeField] private bool _showUnlockedAbilities = false;
+
+    private void Awake()
+    {
+        if (!_showUnlockedAbilities) HideAll();
+    }
+
     private int _unlockedCount = 0;
     private List<Func<float>> _progressGetters = new();
 
     public void UnlockNext(Sprite sprite, Func<float> progressGetter = null)
     {
+        if (!_showUnlockedAbilities) return;
         if (_unlockedCount >= abilitySlots.Length) return;
         if (sprite == null) return;
 
@@ -31,9 +40,6 @@ public class SpecialAbilityHUD : MonoBehaviour
 
     public void AddProgressToIndex(int index, Func<float> progressGetter)
     {
-        Debug.Log($"ENTRO AddProgressToIndex index={index} count={_progressGetters.Count}");
-
-
         if (index < 0 || index >= _progressGetters.Count) return;
 
         _progressGetters[index] = progressGetter;
@@ -51,9 +57,13 @@ public class SpecialAbilityHUD : MonoBehaviour
     {
         _unlockedCount = 0;
         _progressGetters.Clear();
+        HideAll();
+    }
 
+    private void HideAll()
+    {
         foreach (var slot in abilitySlots)
-            slot.gameObject.SetActive(false);
+            if (slot != null) slot.gameObject.SetActive(false);
 
         foreach (var container in cooldownContainers)
             if (container != null) container.SetActive(false);
